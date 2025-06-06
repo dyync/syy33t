@@ -476,6 +476,80 @@ async def update_all():
             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [update_vllm] Error: {e}')
             await asyncio.sleep(1)
 
+
+async def add_vllm():
+    
+    try:
+        global GPU_LIST
+        vllm_info = []
+        res_container_list = client.containers.list(all=True)
+        res_container_list_attrs = [container.attrs for container in res_container_list]
+        res_container_oai = [c for c in res_container_list_attrs if c["Name"]== "/container_vllm_oai"][0]
+        # res_container_xoo = [c for c in res_container_list_attrs if c["Name"]== "/container_vllm_xoo"][0]
+        # res_container_xoo = [c for c in res_container_list_attrs if c["Name"].startswith("/container_vllm_xoo")]
+        res_container_xoo = [c for c in res_container_list_attrs if "/container_vllm_xoo" in c["Name"]]
+        print(f'-> res_container_xoo length: {len(res_container_xoo)}')
+        
+        for default_vllm in res_container_xoo:
+            current_port = f'{next(iter(default_vllm["HostConfig"]["PortBindings"]))}'
+            current_port_split = current_port.split('/')[0]
+            
+            current_id = f'{default_vllm["Id"]}'
+            current_name = f'{default_vllm["Name"]}'
+            current_status = f'{default_vllm["State"]["Status"]}'
+            current_vllm = {
+                "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
+                "name": current_name,
+                "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
+                "image_vllm": "xoo4foo/zzvllm50:latest",
+                "uid": current_id,
+                "container_name": current_name,
+                "status": current_status,
+                "port": current_port_split,
+                "gpu_list": [0,1],
+                "gpu_names": ["NO GPU"],
+                "gpu_names_str": f'0x NVIDIA GPU',
+                "mem": f'000000',
+                "gpu": f'000000',
+                "temp": f'000000',
+                "max_model_len": 4096,
+                "gpu_memory_utilization": 0.88                
+            }
+            
+            vllm_info.append(current_vllm)
+            
+            
+        vllm2_current_port = f'{next(iter(res_container_oai["HostConfig"]["PortBindings"]))}'
+        vllm2_current_port_split = current_port.split('/')[0]
+        vllm_2 = {
+            "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
+            "name": res_container_oai["Name"],
+            "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
+            "image_vllm": "vllm/vllm-openai:latest",
+            "uid": res_container_oai["Id"],
+            "container_name": res_container_oai["Name"],
+            "status": res_container_oai["State"]["Status"],
+            "port": vllm2_current_port_split,
+            "gpu_list": [0],
+            "gpu_names": ["NO GPU"],
+            "gpu_names_str": f'0x NVIDIA GPU',
+            "mem": f'000000',
+            "gpu": f'000000',
+            "temp": f'000000',
+            "max_model_len": 4096,
+            "gpu_memory_utilization": 0.88  
+        }
+
+        
+        vllm_info.append(vllm_2)
+            
+        pipe.set('fish_key', json.dumps(vllm_info))
+        await pipe.execute()
+        return vllm_info
+    except Exception as e:
+        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [get_vllm_info] {e}')
+
+
 async def default_vllm():
     try:
         global GPU_LIST
@@ -499,7 +573,7 @@ async def default_vllm():
                 "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
                 "name": current_name,
                 "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
-                "image_vllm": "xoo4foo/zzvllm49:latest",
+                "image_vllm": "xoo4foo/zzvllm50:latest",
                 "uid": current_id,
                 "container_name": current_name,
                 "status": current_status,
@@ -759,6 +833,187 @@ async def root():
 
 
 
+@app.post("/redis2")
+async def fnredis2(request: Request):
+    print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] START')
+    try:
+        req_data = await request.json()
+        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S5")}] >>>> [redis2] req_data > {req_data}')
+        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] req_data > {req_data}')
+        
+        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] req_data["method"] > {req_data["method"]}')
+        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] req_data["method"] > {req_data["method"]}')
+        
+        
+        if req_data["method"] == "save":
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying save ... new vllm ....')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying save ... new vllm ....')
+            # ddddd
+            backend_url = f'http://container_basckend:{os.getenv("BACKEND_PORT")}/redis2'
+            backend_timeout=300
+            start_time = time.time()
+            while time.time() - start_time < backend_timeout:
+                try:
+                    response = requests.post(backend_url, json={"method": "save"}, timeout=REQUEST_TIMEOUT)
+                    if response.status_code == 200:
+                        print("Backend container is online.")
+                        return True
+                except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+                    pass  # Backend is not yet reachable
+                time.sleep(5)  # Wait for 5 seconds before retrying
+            print(f"Timeout: Backend container did not come online within {timeout} seconds.")
+            return False
+                    
+                    
+            
+            
+            
+            
+            
+            
+            
+            
+            res_container_list = client.containers.list(all=True)
+            
+
+            res_container_list_attr = [container.attrs for container in res_container_list]
+
+        
+            docker_container_list_vllm_running = [c for c in res_container_list_attr if c["State"]["Status"] == "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+            docker_container_list_vllm_not_running = [c for c in res_container_list_attr if c["State"]["Status"] != "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+
+                        
+                            
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
+            
+                                    
+                            
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
+            
+            
+            res_vllms = []
+            
+            for container in docker_container_list_vllm_running:
+                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
+                current_vllm = {
+                    "container_name": container["Name"],
+                    "uid": container["Id"][:12],
+                    "status": "running",
+                    "State": {
+                        "Status": "running"
+                    },
+                    "gpu": {
+                        "mem": "ok%"
+                    },
+                    "ts": "0"
+                }
+                res_vllms.append(current_vllm)
+                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
+            
+        
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
+        
+                        
+        
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
+        
+            
+            return JSONResponse({"result_status": 200, "result_data": res_vllms})
+            
+        
+        if req_data["method"] == "test":
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying to get docker vllm container ...')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying to get docker vllm container ...')
+            res_container_list = client.containers.list(all=True)
+            
+
+            res_container_list_attr = [container.attrs for container in res_container_list]
+
+        
+            docker_container_list_vllm_running = [c for c in res_container_list_attr if c["State"]["Status"] == "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+            docker_container_list_vllm_not_running = [c for c in res_container_list_attr if c["State"]["Status"] != "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+
+                        
+                            
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
+            
+                                    
+                            
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
+            
+            
+            res_vllms = []
+            
+            for container in docker_container_list_vllm_running:
+                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
+                current_vllm = {
+                    "container_name": container["Name"],
+                    "uid": container["Id"][:12],
+                    "status": "running",
+                    "State": {
+                        "Status": "running"
+                    },
+                    "gpu": {
+                        "mem": "ok%"
+                    },
+                    "ts": "0"
+                }
+                res_vllms.append(current_vllm)
+                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
+            
+        
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
+        
+                        
+        
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
+        
+            
+            return JSONResponse({"result_status": 200, "result_data": res_vllms})
+            
+
+  
+        if req_data["method"] == "vllm":
+            
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] method == vllm ... trying request database ....')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] method == vllm ... trying request database ....')
+            
+            
+            test_call_get = {
+                "db_name": req_db,
+                "method": "get",
+                "select": "all"
+            }
+            
+            res_vllm_list = redis_connection(**test_call_get)
+            
+            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning ... res_vllm_list: {res_vllm_list}')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning ... res_vllm_list: {res_vllm_list}')
+            
+            
+            return JSONResponse({"result_status": 200, "result_data": res_vllm_list})
+            # return JSONResponse(res_vllm_list)
+            
+
+
+
+    except Exception as e:
+        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
+        return JSONResponse({"result_status": 500, "result_data": f'{e}'})
+
+
 @app.post("/redis")
 async def fnredis(request: Request):
     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] START')
@@ -991,22 +1246,97 @@ async def fndocker(request: Request):
                 
                 print(f'  * ! * ! *  starting container ({req_data["vllmcontainer"]}) again ...')
                 req_container.start()
-                # fffff
-                # print(f'  * ! * ! *  container started!')
-                print(f'  * ! * ! *  sleeping 360 sec ...')
-                time.sleep(30)
-                print(f'  * ! * ! *  is started? [{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] ... zzz .. awake! loading ...')
+                
+                
+                
+                # checking if container has been started 
+                for i in range(5):
+                    print(f'  * ! * ! *  i -> {i}')   
+                    print(f'  * ! * ! *  reloading ....')    
+                    req_container.reload()
+                    print(f'  * ! * ! *  reloaded!')
+                    print(f'  * ! * ! *  req_container.status -> {req_container.status}')  
+                    if req_container.status == 'running':                        
+                        print(f'  * ! * ! *  SIIIIIIIIIIIIIIIII containorador esta corriendoo! -> breeak')
+                        break
+                    else:
+                        print(f'  * ! * ! *  NOOOOOOOOO EL CONTANIDOR NO ESTA CORRIENDO !!! VAMO ZZZZZZZZZ zzzzzzzz 5 sec')
+                        time.sleep(5)
+                
+                print(f'  * ! * ! *  VALE VALE Q PASA ....')  
+                container_ip = req_container.attrs['NetworkSettings']['IPAddress']
+                print(f'  * ! * ! *  container_ip -> {container_ip}')  
+                
+                
+                print(f'  * ! * ! *  .... ENTONCES VAMO A REDIIIIIS ....')
+                
+                # besser so 
+                # req_tensor_parallel_size = req_data.get("tensor_parallel_size", 1)
+                
+                
+                current_name = req_data.get("name", "xoo_default_name_mhm")
+                uid = req_data.get("current_id", 1337)
+                status = req_data.get("current_status", "unknown status")
+                port = req_data.get("current_port_split", 1377)
+                print(f'  * ! * ! *  current_name -> {current_name}')
+                print(f'  * ! * ! *  uid -> {uid}')
+                print(f'  * ! * ! *  status -> {status}')
+                print(f'  * ! * ! *  port -> {port}')
+                vllm_info = []
+                current_vllm = {
+                    "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
+                    "name": current_name,
+                    "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
+                    "image_vllm": "xoo4foo/zzvllm50:latest",
+                    "uid": uid,
+                    "container_name": current_name,
+                    "status": status,
+                    "port": port,
+                    "gpu_list": [0,1],
+                    "gpu_names": ["NO GPU"],
+                    "gpu_names_str": f'0x NVIDIA GPU',
+                    "mem": f'000000',
+                    "gpu": f'000000',
+                    "temp": f'000000',
+                    "max_model_len": 4096,
+                    "gpu_memory_utilization": 0.88                
+                }                
+                vllm_info.append(current_vllm)
+                print(f'  * ! * ! *  appended! getting old fishies ... ><>')
+                #add existing 
+                fish_data = await r.get('fish_key')
+                fish_data_json = json.loads(fish_data) if fish_data else None
+                print(f'  * ! * ! *  fish_data_json -> {fish_data_json}')
+                for fish in fish_data_json:
+                    vllm_info.append(fish)
+                print(f'  * ! * ! *  added all fish? len(vllm_info) -> {len(vllm_info)}')
+
+                pipe.set('fish_key', json.dumps(vllm_info))
+                print(f'  * ! * ! *  dumped!')
+                await pipe.execute()
+                print(f'  * ! * ! *  executed!')
+                
+                
                 VLLM_URL = f'http://{req_data["vllmcontainer"]}:{req_data["port"]}/vllm'
+                print(f'  * ! * ! *  VLLM_URL -> {VLLM_URL} .... requesting vllm .....')
+
+                # double ... (xoo vllm checks too if empty and sets default vals)
+                req_model = req_data.get("model", "Qwen/Qwen2.5-1.5B-Instruct")
+                req_max_model_len = req_data.get("max_model_len", 1024)
+                req_tensor_parallel_size = req_data.get("tensor_parallel_size", 1)
+                req_gpu_memory_utilization = req_data.get("gpu_memory_utilization", 0.91)
                 
-                
-                print(f' * ! * ! * querying LOAD {VLLM_URL} ....')
+                print(f'  * ! * ! *  req_model -> {req_model}')
+                print(f'  * ! * ! *  req_max_model_len -> {req_max_model_len}')
+                print(f'  * ! * ! *  req_tensor_parallel_size -> {req_tensor_parallel_size}')
+                print(f'  * ! * ! *  req_gpu_memory_utilization -> {req_gpu_memory_utilization}')
                 try:
                     response = requests.post(VLLM_URL, json={
                         "req_type":"load",
-                        "max_model_len":int(req_data["max_model_len"]),
-                        "tensor_parallel_size":int(req_data["tensor_parallel_size"]),
-                        "gpu_memory_utilization":float(req_data["gpu_memory_utilization"]),
-                        "model":str(req_data["model"])
+                        "model":req_model,
+                        "max_model_len":req_max_model_len,
+                        "tensor_parallel_size":req_tensor_parallel_size,
+                        "gpu_memory_utilization":req_gpu_memory_utilization
                     })
                     
                     print(f' * ! * ! * trying to load ....  3 response {response}')
