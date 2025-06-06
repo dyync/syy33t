@@ -1782,7 +1782,7 @@ def create_app():
 
 
 
-        output = gr.Textbox(label="Output", lines=2, show_label=False, visible=True)     
+             
         
 
         with gr.Tabs() as tabs:
@@ -1860,7 +1860,8 @@ def create_app():
                     with gr.Column(scale=1):                
                         with gr.Row(visible=True) as row_btn_download:
                             btn_dl = gr.Button("DOWNLOAD", variant="primary")
-            
+                
+                output_load = gr.Textbox(label="Output Load", lines=2, show_label=False, visible=True)
             
             
             with gr.TabItem("Deploy", id=1):
@@ -1920,7 +1921,7 @@ def create_app():
                     with gr.Column(scale=1):
                         with gr.Row(visible=True) as vllm_load_actions:
                             btn_load = gr.Button("DEPLOY")
-
+                            output_deploy = gr.Textbox(label="Output Deploy", lines=2, show_label=False, visible=True)
 
                 with gr.Row(visible=False) as row_vllm_create:
                     with gr.Column(scale=4):                         
@@ -2469,7 +2470,7 @@ def create_app():
         btn_dl.click(
             parallel_download, 
             [selected_model_size, model_dropdown], 
-            output,
+            output_load,
             concurrency_limit=15
         )
 
@@ -2477,21 +2478,21 @@ def create_app():
         btn_dl.click(
             lambda: gr.update(label="Starting download",visible=True),
             None,
-            output
+            output_load
         ).then(
             download_info, 
             selected_model_size,
-            output,
+            output_load,
             concurrency_limit=15
         ).then(
             download_from_hf_hub, 
             model_dropdown,
-            output,
+            output_load,
             concurrency_limit=15
         ).then(
             lambda: gr.update(label="Download finished"),
             None,
-            output
+            output_load
         ).then(
             lambda: gr.update(visible=False),
             None,
@@ -2565,7 +2566,7 @@ def create_app():
         ).then(
             gr_load_check, 
             [selected_model_id, selected_model_architectures, selected_model_pipeline_tag, selected_model_transformers, selected_model_size, selected_model_private, selected_model_gated, selected_model_model_type, selected_model_quantization],
-            [output,row_btn_download,btn_load]
+            [output_load,row_btn_download,btn_load]
         )
 
 
@@ -2587,17 +2588,17 @@ def create_app():
         btn_load.click(
             lambda: gr.update(value="Deploying huuh"),
             None,
-            output
+            output_deploy
         ).then(
             llm_load,
             vllm_load_components.to_list(),
-            [output]
+            [output_deploy]
         )
 
         btn_create.click(
             lambda: gr.update(label="Deploying"),
             None,
-            output
+            output_deploy
         ).then(
             lambda: gr.update(visible=True, open=False), 
             None, 
@@ -2605,7 +2606,7 @@ def create_app():
         ).then(
             llm_create,
             vllm_create_components.to_list(),
-            [output]
+            [output_deploy]
         ).then(
             lambda: gr.update(visible=True, open=True),
             None, 
