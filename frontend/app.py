@@ -386,6 +386,8 @@ async def get_dataframes():
 
         fish_data = await r.get('fish_key')
         fish_data_json = json.loads(fish_data) if fish_data else None
+        GLOBAL_FISH = fish_data_json if fish_data_json else []
+        
         for entry in fish_data_json:
 
             rows.append({
@@ -397,8 +399,7 @@ async def get_dataframes():
                 "mem": entry.get("mem", "0")
             })
         df_fish = pd.DataFrame(rows)
-        rows_copy = df_fish.copy()
-        GLOBAL_FISH = rows_copy
+
 
 
     except Exception as e:
@@ -1161,10 +1162,13 @@ async def selected_fish_info(selected_radio):
     logging.info(f'~~~~~~ [selected_fish_info] got selected_radio: {selected_radio}')
     print(f'~~~~~~ searching for fish ...')
     logging.info(f'~~~~~~ searching for fish ...')
-    
-    found_fish = [fish for fish in GLOBAL_FISH if fish["container_name"] == selected_radio]
+    found_fish = []
+    found_fish += [fish for fish in GLOBAL_FISH if fish["container_name"] == selected_radio]
     print(f'~~~~~~ found_fish: {found_fish}')
     logging.info(f'~~~~~~ found_fish: {found_fish}')
+
+    print(f'~~~~~~ len(found_fish): {len(found_fish)}')
+    logging.info(f'~~~~~~ len(found_fish): {len(found_fish)}')
 
     SELECTED_XOO_ID = selected_radio
     SELECTED_XOO_OBJ = found_fish
