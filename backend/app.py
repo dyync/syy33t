@@ -833,36 +833,36 @@ async def root():
 
 
 
-@app.post("/redis2")
-async def fnredis2(request: Request):
-    print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] START')
-    try:
-        req_data = await request.json()
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S5")}] >>>> [redis2] req_data > {req_data}')
-        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] req_data > {req_data}')
+# @app.post("/redis2")
+# async def fnredis2(request: Request):
+#     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] START')
+#     try:
+#         req_data = await request.json()
+#         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S5")}] >>>> [redis2] req_data > {req_data}')
+#         logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] req_data > {req_data}')
         
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] req_data["method"] > {req_data["method"]}')
-        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] req_data["method"] > {req_data["method"]}')
+#         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] req_data["method"] > {req_data["method"]}')
+#         logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] req_data["method"] > {req_data["method"]}')
         
         
-        if req_data["method"] == "save":
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying save ... new vllm ....')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying save ... new vllm ....')
-            # ddddd
-            backend_url = f'http://container_basckend:{os.getenv("BACKEND_PORT")}/redis2'
-            backend_timeout=300
-            start_time = time.time()
-            while time.time() - start_time < backend_timeout:
-                try:
-                    response = requests.post(backend_url, json={"method": "save"}, timeout=REQUEST_TIMEOUT)
-                    if response.status_code == 200:
-                        print("Backend container is online.")
-                        return True
-                except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
-                    pass  # Backend is not yet reachable
-                time.sleep(5)  # Wait for 5 seconds before retrying
-            print(f"Timeout: Backend container did not come online within {timeout} seconds.")
-            return False
+#         if req_data["method"] == "save":
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying save ... new vllm ....')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying save ... new vllm ....')
+#             # ddddd
+#             backend_url = f'http://container_basckend:{os.getenv("BACKEND_PORT")}/redis2'
+#             backend_timeout=300
+#             start_time = time.time()
+#             while time.time() - start_time < backend_timeout:
+#                 try:
+#                     response = requests.post(backend_url, json={"method": "save"}, timeout=REQUEST_TIMEOUT)
+#                     if response.status_code == 200:
+#                         print("Backend container is online.")
+#                         return True
+#                 except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+#                     pass  # Backend is not yet reachable
+#                 time.sleep(5)  # Wait for 5 seconds before retrying
+#             print(f"Timeout: Backend container did not come online within {timeout} seconds.")
+#             return False
                     
                     
             
@@ -873,145 +873,145 @@ async def fnredis2(request: Request):
             
             
             
-            res_container_list = client.containers.list(all=True)
+#             res_container_list = client.containers.list(all=True)
             
 
-            res_container_list_attr = [container.attrs for container in res_container_list]
+#             res_container_list_attr = [container.attrs for container in res_container_list]
 
         
-            docker_container_list_vllm_running = [c for c in res_container_list_attr if c["State"]["Status"] == "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
-            docker_container_list_vllm_not_running = [c for c in res_container_list_attr if c["State"]["Status"] != "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+#             docker_container_list_vllm_running = [c for c in res_container_list_attr if c["State"]["Status"] == "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+#             docker_container_list_vllm_not_running = [c for c in res_container_list_attr if c["State"]["Status"] != "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
 
                         
                             
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
             
                                     
                             
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
             
             
-            res_vllms = []
+#             res_vllms = []
             
-            for container in docker_container_list_vllm_running:
-                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
-                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
-                current_vllm = {
-                    "container_name": container["Name"],
-                    "uid": container["Id"][:12],
-                    "status": "running",
-                    "State": {
-                        "Status": "running"
-                    },
-                    "gpu": {
-                        "mem": "ok%"
-                    },
-                    "ts": "0"
-                }
-                res_vllms.append(current_vllm)
-                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
-                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
+#             for container in docker_container_list_vllm_running:
+#                 print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
+#                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
+#                 current_vllm = {
+#                     "container_name": container["Name"],
+#                     "uid": container["Id"][:12],
+#                     "status": "running",
+#                     "State": {
+#                         "Status": "running"
+#                     },
+#                     "gpu": {
+#                         "mem": "ok%"
+#                     },
+#                     "ts": "0"
+#                 }
+#                 res_vllms.append(current_vllm)
+#                 print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
+#                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
             
         
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
         
                         
         
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
         
             
-            return JSONResponse({"result_status": 200, "result_data": res_vllms})
+#             return JSONResponse({"result_status": 200, "result_data": res_vllms})
             
         
-        if req_data["method"] == "test":
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying to get docker vllm container ...')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying to get docker vllm container ...')
-            res_container_list = client.containers.list(all=True)
+#         if req_data["method"] == "test":
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying to get docker vllm container ...')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis2] trying to get docker vllm container ...')
+#             res_container_list = client.containers.list(all=True)
             
 
-            res_container_list_attr = [container.attrs for container in res_container_list]
+#             res_container_list_attr = [container.attrs for container in res_container_list]
 
         
-            docker_container_list_vllm_running = [c for c in res_container_list_attr if c["State"]["Status"] == "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
-            docker_container_list_vllm_not_running = [c for c in res_container_list_attr if c["State"]["Status"] != "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+#             docker_container_list_vllm_running = [c for c in res_container_list_attr if c["State"]["Status"] == "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+#             docker_container_list_vllm_not_running = [c for c in res_container_list_attr if c["State"]["Status"] != "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
 
                         
                             
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] docker_container_list_vllm_running[0]["Name"]: {docker_container_list_vllm_running[0]["Name"]}')
             
                                     
                             
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] found len(docker_container_list_vllm_running): {len(docker_container_list_vllm_running)}')
             
             
-            res_vllms = []
+#             res_vllms = []
             
-            for container in docker_container_list_vllm_running:
-                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
-                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
-                current_vllm = {
-                    "container_name": container["Name"],
-                    "uid": container["Id"][:12],
-                    "status": "running",
-                    "State": {
-                        "Status": "running"
-                    },
-                    "gpu": {
-                        "mem": "ok%"
-                    },
-                    "ts": "0"
-                }
-                res_vllms.append(current_vllm)
-                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
-                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
+#             for container in docker_container_list_vllm_running:
+#                 print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
+#                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] container["Name"]: {container["Name"]}')
+#                 current_vllm = {
+#                     "container_name": container["Name"],
+#                     "uid": container["Id"][:12],
+#                     "status": "running",
+#                     "State": {
+#                         "Status": "running"
+#                     },
+#                     "gpu": {
+#                         "mem": "ok%"
+#                     },
+#                     "ts": "0"
+#                 }
+#                 res_vllms.append(current_vllm)
+#                 print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
+#                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] appended!')
             
         
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms ({len(res_vllms)})')
         
                         
         
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning res_vllms {res_vllms}')
         
             
-            return JSONResponse({"result_status": 200, "result_data": res_vllms})
+#             return JSONResponse({"result_status": 200, "result_data": res_vllms})
             
 
   
-        if req_data["method"] == "vllm":
+#         if req_data["method"] == "vllm":
             
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] method == vllm ... trying request database ....')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] method == vllm ... trying request database ....')
-            
-            
-            test_call_get = {
-                "db_name": req_db,
-                "method": "get",
-                "select": "all"
-            }
-            
-            res_vllm_list = redis_connection(**test_call_get)
-            
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning ... res_vllm_list: {res_vllm_list}')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning ... res_vllm_list: {res_vllm_list}')
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] method == vllm ... trying request database ....')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] method == vllm ... trying request database ....')
             
             
-            return JSONResponse({"result_status": 200, "result_data": res_vllm_list})
-            # return JSONResponse(res_vllm_list)
+#             test_call_get = {
+#                 "db_name": req_db,
+#                 "method": "get",
+#                 "select": "all"
+#             }
+            
+#             res_vllm_list = redis_connection(**test_call_get)
+            
+#             print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning ... res_vllm_list: {res_vllm_list}')
+#             logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning ... res_vllm_list: {res_vllm_list}')
+            
+            
+#             return JSONResponse({"result_status": 200, "result_data": res_vllm_list})
+#             # return JSONResponse(res_vllm_list)
             
 
 
 
-    except Exception as e:
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-        return JSONResponse({"result_status": 510, "result_data": f'{e}'})
+#     except Exception as e:
+#         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
+#         return JSONResponse({"result_status": 510, "result_data": f'{e}'})
 
 
 @app.post("/redis")
@@ -1275,24 +1275,25 @@ async def fndocker(request: Request):
 
                 
                 
+                # VLLM_URL = f'http://{req_data["vllmcontainer"]}:{req_data["port"]}'
+                # print(f'  * ! * ! *  VLLM_URL -> {VLLM_URL} .... checking /status .....')
+                # res_status = requests.get(f'{VLLM_URL}/status')
+                # print(f'  * ! * ! *  res_status -> {res_status}')
+                # print(f'  * ! * ! *  safety sleep 20 sec')
+                # time.sleep(20)
+                # print(f'  * ! * ! *  awake!')
+                
                 VLLM_URL = f'http://{req_data["vllmcontainer"]}:{req_data["port"]}'
-                print(f'  * ! * ! *  VLLM_URL -> {VLLM_URL} .... checking /status .....')
-                res_status = requests.get(f'{VLLM_URL}/status')
-                print(f'  * ! * ! *  res_status -> {res_status}')
-                print(f'  * ! * ! *  safety sleep 20 sec')
+                print(f'  * ! * ! * VLLM_URL -> {VLLM_URL} .... checking /status .....')
+                try:
+                    res_status = requests.get(f'{VLLM_URL}/status', timeout=10)
+                    print(f'  * ! * ! * res_status -> {res_status}')
+                except Exception as e:
+                    print(f'  * ! * ! * Error checking status: {str(e)}')
+                    
+                print(f'  * ! * ! * safety sleep 20 sec')
                 time.sleep(20)
-                print(f'  * ! * ! *  awake!')
-                # double ... (xoo vllm checks too if empty and sets default vals)
-                # req_model = req_data.get("model", "Qwen/Qwen2.5-1.5B-Instruct")
-                # req_max_model_len = req_data.get("max_model_len", 1024)
-                # req_tensor_parallel_size = req_data.get("tensor_parallel_size", 1)
-                # req_gpu_memory_utilization = req_data.get("gpu_memory_utilization", 0.91)
-                
-                # print(f'  * ! * ! *  req_model -> {req_model}')
-                # print(f'  * ! * ! *  req_max_model_len -> {req_max_model_len}')
-                # print(f'  * ! * ! *  req_tensor_parallel_size -> {req_tensor_parallel_size}')
-                # print(f'  * ! * ! *  req_gpu_memory_utilization -> {req_gpu_memory_utilization}')
-                
+                print(f'  * ! * ! * awake!')
 
                 
                 try:
