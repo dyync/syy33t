@@ -1238,12 +1238,7 @@ async def fndocker(request: Request):
                 print(f'  * ! * ! *  stopping all vllm containers ....')
                 res_stop_vllm_container = await stop_vllm_container()
                 print(f'  * ! * ! *  stopping all vllm containers stopped! -> {res_stop_vllm_container}')
-                
-                
-                # print(f' * ! * ! * getting docker container ....   ')
-                # res_container_list = client.containers.list(all=True)
-                # container_data = [container.attrs for container in res_container_list]
-                # container_data_json = json.dumps(container_data)
+
                 
                 print(f' * ! * ! * starting requested container .... ({req_data["vllmcontainer"]}) .....  ')
                 req_container = client.containers.get(req_data["vllmcontainer"])
@@ -1273,16 +1268,6 @@ async def fndocker(request: Request):
                 container_name_test2 = req_container.attrs.get('Name', 'DefaultName')  
                 print(f'  * ! * ! *  container_name_test2 -> {container_name_test2}')
 
-                
-                
-                # VLLM_URL = f'http://{req_data["vllmcontainer"]}:{req_data["port"]}'
-                # print(f'  * ! * ! *  VLLM_URL -> {VLLM_URL} .... checking /status .....')
-                # res_status = requests.get(f'{VLLM_URL}/status')
-                # print(f'  * ! * ! *  res_status -> {res_status}')
-                # print(f'  * ! * ! *  safety sleep 20 sec')
-                # time.sleep(20)
-                # print(f'  * ! * ! *  awake!')
-                
                 VLLM_URL = f'http://{req_data["vllmcontainer"]}:{req_data["port"]}'
                 print(f'  * ! * ! * VLLM_URL -> {VLLM_URL} .... checking /status .....')
                 try:
@@ -1329,46 +1314,32 @@ async def fndocker(request: Request):
         
         if req_data["method"] == "create":
             try:
-                    
-                                
-                print(f'  !!!!!  calling stop_vllm_container()')
-                res_stop_vllm_container = await stop_vllm_container()
-                print(f'  !!!!!  calling stop_vllm_container() -> res_stop_vllm_container -> {res_stop_vllm_container}')      
-                
-            
-                req_container_name = str(req_data["model"]).replace('/', '_')
-                req_container_name = req_container_name.split('_')[0]
-                ts = str(int(datetime.now().timestamp()))
-                req_container_name = f'container_vllm_{req_container_name}_{ts}'
-                
-                # req_container_name = f'container_vllm_asdf'
-                
-                print(f' !!!!! calling req_container_name: {req_container_name}')
-                
-                if req_data["image"] == "vllm/vllm-openai:latest":
-                    print(f' !!!!! create found "vllm/vllm-openai:latest" !')
-                
-                if "xoo4foo/" in req_data["image"]:
-                    print(f' !!!!! create found "xoo4foo/" !')
-                
-                
+                print(f' >>>>> trying to create ....  0 ')
+                print(f' >>>>> trying to create ....  req_data: {req_data} ')
+                print(f' >>>>> trying to create ....  req_data["method"]: {req_data["method"]} ')
+                print(f' >>>>> trying to create ....  req_data["image"]: {req_data["image"]} ')
+                print(f' >>>>> trying to create ....  req_data["runtime"]: {req_data["runtime"]} ')
+                print(f' >>>>> trying to create ....  req_data["shm_size"]: {req_data["shm_size"]} ')
+                print(f' >>>>> trying to create ....  req_data["port"]: {req_data["port"]} ')
+                print(f' >>>>> trying to create ....  req_data["max_model_len"]: {req_data["max_model_len"]} ')
+                print(f' >>>>> trying to create ....  req_data["tensor_parallel_size"]: {req_data["tensor_parallel_size"]} ')
+                print(f' >>>>> trying to create ....  req_data["gpu_memory_utilization"]: {req_data["gpu_memory_utilization"]} ')
 
-                print(f' ************ calling stop_vllm_container()')
+                print(f'  >>>>>  stopping all vllm containers ....')
                 res_stop_vllm_container = await stop_vllm_container()
-                print(f' ************ calling stop_vllm_container() -> res_stop_vllm_container -> {res_stop_vllm_container}')      
-                
-                
+                print(f'  >>>>>  stopping all vllm containers stopped! -> {res_stop_vllm_container}')
+
                 
                 if req_data["image"] == "vllm/vllm-openai:latest":
                     print(f' !!!!! create found "vllm/vllm-openai:latest" !')
                     res_container = client.containers.run(
-                        build={"context": f'./{req_container_name}'},
+                        build={"context": f'./{req_data["container_name"]}'},
                         image=req_data["image"],
                         runtime=req_data["runtime"],
                         ports={
                             f'{req_data["port"]}/tcp': ("0.0.0.0", req_data["port"])
                         },
-                        container_name=f'{req_container_name}',
+                        container_name=f'{req_data["container_name"]}',
                         volumes={
                             "/logs": {"bind": "/logs", "mode": "rw"},
                             "/home/cloud/.cache/huggingface": {"bind": "/root/.cache/huggingface", "mode": "rw"},
@@ -1388,15 +1359,40 @@ async def fndocker(request: Request):
                         ]
                     )
                     container_id = res_container.id
+                    
+                    
+                    vllm_info = []
+                    new_vllm = {
+                        "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
+                        "name": req_data["container_name"],
+                        "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
+                        "image_vllm": req_data["image"],
+                        "uid": f'{container_id}',
+                        "container_name": req_data["container_name"],
+                        "status": "news",
+                        "port": req_data["port"],
+                        "gpu_list": [0,1],
+                        "gpu_names": ["NO GPU"],
+                        "gpu_names_str": f'0x NVIDIA GPU',
+                        "mem": f'000000',
+                        "gpu": f'000000',
+                        "temp": f'000000',
+                        "max_model_len": 4096,
+                        "gpu_memory_utilization": 0.88                
+                    }
+                    vllm_info.append(new_vllm)
+                    pipe.set('fish_key', json.dumps(vllm_info))
+                    
+        
                     return JSONResponse({"result_status": 200, "result_data": str(container_id)})
                 
                 if "xoo4foo/" in req_data["image"]:
                     print(f' !!!!! create found "xoo4foo/" !')
-                    print(f' !!!!! using req_container_name: {req_container_name} !')
+                    print(f' !!!!! using req_container_name: {req_data["container_name"]} !')
 
                     res_container = client.containers.run(
                         image=req_data["image"],
-                        name=req_container_name,
+                        name=req_data["container_name"],
                         runtime=req_data["runtime"],
                         shm_size=req_data["shm_size"],
                         network=network_name,
@@ -1425,11 +1421,35 @@ async def fndocker(request: Request):
                     
 
                     container_id = res_container.id
+                    
+                    vllm_info = []
+                    new_vllm = {
+                        "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
+                        "name": req_data["container_name"],
+                        "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
+                        "image_vllm": req_data["image"],
+                        "uid": f'{container_id}',
+                        "container_name": req_data["container_name"],
+                        "status": "news",
+                        "port": req_data["port"],
+                        "gpu_list": [0,1],
+                        "gpu_names": ["NO GPU"],
+                        "gpu_names_str": f'0x NVIDIA GPU',
+                        "mem": f'000000',
+                        "gpu": f'000000',
+                        "temp": f'000000',
+                        "max_model_len": 4096,
+                        "gpu_memory_utilization": 0.88                
+                    }
+                    vllm_info.append(new_vllm)
+                    pipe.set('fish_key', json.dumps(vllm_info))
+                    
+                    
                     return JSONResponse({"result_status": 200, "result_data": str(container_id)})
-                        
+                            
             except Exception as e:
-                print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-                return JSONResponse({"result_status": 520, "result_data": f'{e}'})
+                print(f' >>>>> trying to load .... 9 ERRRRR')
+                return JSONResponse({"result_status": 599, "result_data": f'ERRRRRR 8'})
 
     except Exception as e:
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')

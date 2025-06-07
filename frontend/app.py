@@ -1352,6 +1352,7 @@ def refresh_container():
 @dataclass
 class VllmCreateComponents:
     method: gr.Textbox
+    container_name: gr.Textbox
     image: gr.Textbox
     runtime: gr.Textbox
     shm_size: gr.Slider
@@ -1366,6 +1367,7 @@ class VllmCreateComponents:
 @dataclass
 class VllmCreateValues:
     method: str
+    container_name: str
     image: str
     runtime: str
     shm_size: int
@@ -1526,6 +1528,7 @@ def llm_create(*params):
 
         response = requests.post(BACKEND_URL, json={
             "method":req_params.method,
+            "container_name":req_params.container_name,
             "image":req_params.image,
             "runtime":req_params.runtime,
             "shm_size":f'{str(req_params.shm_size)}gb',
@@ -1535,7 +1538,8 @@ def llm_create(*params):
             "gpu_memory_utilization":req_params.gpu_memory_utilization,
             "max_model_len":req_params.max_model_len
         }, timeout=REQUEST_TIMEOUT)
-
+        print(f'[llm_create] >> 2222 ')
+        logging.exception(f'[llm_create] >> 2222 ')
 
         if response.status_code == 200:
             print(f' [llm_create] >> got response == 200 building json ... {response} ')
@@ -1929,6 +1933,7 @@ def create_app():
                             vllm_create_components = VllmCreateComponents(
 
                                 method=gr.Textbox(value="create", label="method", info=f"yee the req_method."),
+                                container_name=gr.Textbox(value="create", label="method", info=f"yee the req_method."),
                                 
                                 image=gr.Textbox(value="xoo4foo/zzvllm50:latest", label="image", info=f"Dockerhub vLLM image"),
                                 runtime=gr.Textbox(value="nvidia", label="runtime", info=f"Container runtime"),
