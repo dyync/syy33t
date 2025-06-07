@@ -501,7 +501,7 @@ async def add_vllm():
                 "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
                 "name": current_name,
                 "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
-                "image_vllm": "xoo4foo/zzvllm51:latest",
+                "image_vllm": "xoo4foo/zzvllm52:latest",
                 "uid": current_id,
                 "container_name": current_name,
                 "status": current_status,
@@ -573,7 +573,7 @@ async def default_vllm():
                 "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
                 "name": current_name,
                 "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
-                "image_vllm": "xoo4foo/zzvllm51:latest",
+                "image_vllm": "xoo4foo/zzvllm52:latest",
                 "uid": current_id,
                 "container_name": current_name,
                 "status": current_status,
@@ -664,7 +664,7 @@ async def stop_vllm_container():
         return 200
     except Exception as e:
         print(f'-> error e: {e}') 
-        return 510
+        return 520
 
 
 
@@ -1011,7 +1011,7 @@ async def root():
 
 #     except Exception as e:
 #         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-#         return JSONResponse({"result_status": 510, "result_data": f'{e}'})
+#         return JSONResponse({"result_status": 520, "result_data": f'{e}'})
 
 
 @app.post("/redis")
@@ -1110,7 +1110,7 @@ async def fnredis(request: Request):
 
     except Exception as e:
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-        return JSONResponse({"result_status": 510, "result_data": f'{e}'})
+        return JSONResponse({"result_status": 520, "result_data": f'{e}'})
 
 
 @app.post("/docker")
@@ -1156,7 +1156,7 @@ async def fndocker(request: Request):
                         return JSONResponse({"result_status": 200, "result_data": f'{message_content}'})              
                     else:
                         logging.info(f' [docker] response: {response}')
-                        return JSONResponse({"result_status": 510, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
+                        return JSONResponse({"result_status": 520, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
                 
                 except Exception as e:
                     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
@@ -1182,11 +1182,11 @@ async def fndocker(request: Request):
                         return JSONResponse({"result_status": 200, "result_data": f'{response_json["result_data"]}'})
                     else:
                         logging.info(f' [docker] response: {response}')
-                        return JSONResponse({"result_status": 510, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
+                        return JSONResponse({"result_status": 520, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
                 
                 except Exception as e:
                     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-                    return JSONResponse({"result_status": 510, "result_data": f'err {str(e)}'})
+                    return JSONResponse({"result_status": 520, "result_data": f'err {str(e)}'})
             
             return JSONResponse({"result_status": 404, "result_data": f'{req_data["vllmcontainer"]} not found!'})
   
@@ -1316,11 +1316,11 @@ async def fndocker(request: Request):
                         return JSONResponse({"result_status": 200, "result_data": f'{response_json["result_data"]}'})
                     else:
                         print(f' * ! * ! * trying to load .... 7 ERRRRR')
-                        return JSONResponse({"result_status": 510, "result_data": f'ERRRRRR'})
+                        return JSONResponse({"result_status": 520, "result_data": f'ERRRRRR'})
             
                 except Exception as e:
                         print(f' * ! * ! * trying to load .... 8 ERRRRR')
-                        return JSONResponse({"result_status": 510, "result_data": f'ERRRRRR 8'}) 
+                        return JSONResponse({"result_status": 520, "result_data": f'ERRRRRR 8'}) 
                             
             except Exception as e:
                 print(f' * ! * ! * trying to load .... 9 ERRRRR')
@@ -1429,11 +1429,11 @@ async def fndocker(request: Request):
                         
             except Exception as e:
                 print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-                return JSONResponse({"result_status": 510, "result_data": f'{e}'})
+                return JSONResponse({"result_status": 520, "result_data": f'{e}'})
 
     except Exception as e:
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-        return JSONResponse({"result_status": 510, "result_data": f'{e}'})
+        return JSONResponse({"result_status": 520, "result_data": f'{e}'})
 
 if __name__ == "__main__":
     import uvicorn
