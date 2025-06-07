@@ -501,7 +501,7 @@ async def add_vllm():
                 "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
                 "name": current_name,
                 "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
-                "image_vllm": "xoo4foo/zzvllm50:latest",
+                "image_vllm": "xoo4foo/zzvllm51:latest",
                 "uid": current_id,
                 "container_name": current_name,
                 "status": current_status,
@@ -573,7 +573,7 @@ async def default_vllm():
                 "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
                 "name": current_name,
                 "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
-                "image_vllm": "xoo4foo/zzvllm50:latest",
+                "image_vllm": "xoo4foo/zzvllm51:latest",
                 "uid": current_id,
                 "container_name": current_name,
                 "status": current_status,
@@ -664,7 +664,7 @@ async def stop_vllm_container():
         return 200
     except Exception as e:
         print(f'-> error e: {e}') 
-        return 500
+        return 510
 
 
 
@@ -1011,7 +1011,7 @@ async def fnredis2(request: Request):
 
     except Exception as e:
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-        return JSONResponse({"result_status": 500, "result_data": f'{e}'})
+        return JSONResponse({"result_status": 510, "result_data": f'{e}'})
 
 
 @app.post("/redis")
@@ -1110,7 +1110,7 @@ async def fnredis(request: Request):
 
     except Exception as e:
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-        return JSONResponse({"result_status": 500, "result_data": f'{e}'})
+        return JSONResponse({"result_status": 510, "result_data": f'{e}'})
 
 
 @app.post("/docker")
@@ -1156,7 +1156,7 @@ async def fndocker(request: Request):
                         return JSONResponse({"result_status": 200, "result_data": f'{message_content}'})              
                     else:
                         logging.info(f' [docker] response: {response}')
-                        return JSONResponse({"result_status": 500, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
+                        return JSONResponse({"result_status": 510, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
                 
                 except Exception as e:
                     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
@@ -1182,11 +1182,11 @@ async def fndocker(request: Request):
                         return JSONResponse({"result_status": 200, "result_data": f'{response_json["result_data"]}'})
                     else:
                         logging.info(f' [docker] response: {response}')
-                        return JSONResponse({"result_status": 500, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
+                        return JSONResponse({"result_status": 510, "result_data": f'ERRRR response.status_code {response.status_code} response{response}'})
                 
                 except Exception as e:
                     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-                    return JSONResponse({"result_status": 500, "result_data": f'err {str(e)}'})
+                    return JSONResponse({"result_status": 510, "result_data": f'err {str(e)}'})
             
             return JSONResponse({"result_status": 404, "result_data": f'{req_data["vllmcontainer"]} not found!'})
   
@@ -1223,31 +1223,35 @@ async def fndocker(request: Request):
             return JSONResponse({"result": 200})
 
         if req_data["method"] == "load":
-            print(f' * ! * ! * trying to load ....  0 ')
-            print(f' * ! * ! * trying to load ....  req_data: {req_data} ')
-            print(f' * ! * ! * trying to load ....  req_data["vllmcontainer"]: {req_data["vllmcontainer"]} ')
-            # VLLM_URL = f'http://container_vllm_xoo:{os.getenv("VLLM_PORT")}/vllm'
-            # if req_data["vllmcontainer"] == "container_vllm_xoo":  ....
-            
-            print(f'  * ! * ! *  stopping all vllm containers ....')
-            res_stop_vllm_container = await stop_vllm_container()
-            print(f'  * ! * ! *  stopping all vllm containers stopped! -> {res_stop_vllm_container}')      
-            
-            # # check if container exists with this model if yes start ..
-            # if req_data["vllmcontainer"] == "container_vllm_oai":
-            #     return JSONResponse({"result_status": 500, "result_data": f'vllm/vllm-openai:latest load not supported!'})
-            
-            # if req_data["vllmcontainer"] == "container_vllm_xoo":
-            if req_data["vllmcontainer"]:
-                print(f'  * ! * ! *  found IN QUERY req_data["vllmcontainer"]: {req_data["vllmcontainer"]}')
+            try:
+                print(f' * ! * ! * trying to load ....  0 ')
+                print(f' * ! * ! * trying to load ....  req_data: {req_data} ')
+                print(f' * ! * ! * trying to load ....  req_data["method"]: {req_data["method"]} ')
+                print(f' * ! * ! * trying to load ....  req_data["vllmcontainer"]: {req_data["vllmcontainer"]} ')
+                print(f' * ! * ! * trying to load ....  req_data["image"]: {req_data["image"]} ')
+                print(f' * ! * ! * trying to load ....  req_data["port"]: {req_data["port"]} ')
+                print(f' * ! * ! * trying to load ....  req_data["model"]: {req_data["model"]} ')
+                print(f' * ! * ! * trying to load ....  req_data["tensor_parallel_size"]: {req_data["tensor_parallel_size"]} ')
+                print(f' * ! * ! * trying to load ....  req_data["gpu_memory_utilization"]: {req_data["gpu_memory_utilization"]} ')
+                print(f' * ! * ! * trying to load ....  req_data["max_model_len"]: {req_data["max_model_len"]} ')
+
+                print(f'  * ! * ! *  stopping all vllm containers ....')
+                res_stop_vllm_container = await stop_vllm_container()
+                print(f'  * ! * ! *  stopping all vllm containers stopped! -> {res_stop_vllm_container}')
                 
+                
+                # print(f' * ! * ! * getting docker container ....   ')
+                # res_container_list = client.containers.list(all=True)
+                # container_data = [container.attrs for container in res_container_list]
+                # container_data_json = json.dumps(container_data)
+                
+                print(f' * ! * ! * starting requested container .... ({req_data["vllmcontainer"]}) .....  ')
                 req_container = client.containers.get(req_data["vllmcontainer"])
-                print(f'  * ! * ! *  found IN DOCKER req_container: {req_container}')
-                
+                print(f' * ! * ! * found   req_container: {req_container} ')
                 print(f'  * ! * ! *  starting container ({req_data["vllmcontainer"]}) again ...')
                 req_container.start()
-                
-                
+                print(f'  * ! * ! *  req_container started @ {datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}')
+                print(f'  * ! * ! *  checking if status running')
                 
                 # checking if container has been started 
                 for i in range(5):
@@ -1262,81 +1266,42 @@ async def fndocker(request: Request):
                     else:
                         print(f'  * ! * ! *  NOOOOOOOOO EL CONTANIDOR NO ESTA CORRIENDO !!! VAMO ZZZZZZZZZ zzzzzzzz 5 sec')
                         time.sleep(5)
-                
+                    
                 print(f'  * ! * ! *  VALE VALE Q PASA ....')  
-                container_ip = req_container.attrs['NetworkSettings']['IPAddress']
-                print(f'  * ! * ! *  container_ip -> {container_ip}')  
-                
-                
-                print(f'  * ! * ! *  .... ENTONCES VAMO A REDIIIIIS ....')
-                
-                # besser so 
-                # req_tensor_parallel_size = req_data.get("tensor_parallel_size", 1)
-                
-                
-                current_name = req_data.get("name", "xoo_default_name_mhm")
-                uid = req_data.get("current_id", 1337)
-                status = req_data.get("current_status", "unknown status")
-                port = req_data.get("current_port_split", 1377)
-                print(f'  * ! * ! *  current_name -> {current_name}')
-                print(f'  * ! * ! *  uid -> {uid}')
-                print(f'  * ! * ! *  status -> {status}')
-                print(f'  * ! * ! *  port -> {port}')
-                vllm_info = []
-                current_vllm = {
-                    "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
-                    "name": current_name,
-                    "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
-                    "image_vllm": "xoo4foo/zzvllm50:latest",
-                    "uid": uid,
-                    "container_name": current_name,
-                    "status": status,
-                    "port": port,
-                    "gpu_list": [0,1],
-                    "gpu_names": ["NO GPU"],
-                    "gpu_names_str": f'0x NVIDIA GPU',
-                    "mem": f'000000',
-                    "gpu": f'000000',
-                    "temp": f'000000',
-                    "max_model_len": 4096,
-                    "gpu_memory_utilization": 0.88                
-                }                
-                vllm_info.append(current_vllm)
-                print(f'  * ! * ! *  appended! getting old fishies ... ><>')
-                #add existing 
-                fish_data = await r.get('fish_key')
-                fish_data_json = json.loads(fish_data) if fish_data else None
-                print(f'  * ! * ! *  fish_data_json -> {fish_data_json}')
-                for fish in fish_data_json:
-                    vllm_info.append(fish)
-                print(f'  * ! * ! *  added all fish? len(vllm_info) -> {len(vllm_info)}')
+                container_name_test1 = req_container.attrs['Name']
+                print(f'  * ! * ! *  container_name_test1 -> {container_name_test1}')   
+                container_name_test2 = req_container.attrs.get('Name', 'DefaultName')  
+                print(f'  * ! * ! *  container_name_test2 -> {container_name_test2}')
 
-                pipe.set('fish_key', json.dumps(vllm_info))
-                print(f'  * ! * ! *  dumped!')
-                await pipe.execute()
-                print(f'  * ! * ! *  executed!')
                 
                 
-                VLLM_URL = f'http://{req_data["vllmcontainer"]}:{req_data["port"]}/vllm'
-                print(f'  * ! * ! *  VLLM_URL -> {VLLM_URL} .... requesting vllm .....')
-
+                VLLM_URL = f'http://{req_data["vllmcontainer"]}:{req_data["port"]}'
+                print(f'  * ! * ! *  VLLM_URL -> {VLLM_URL} .... checking /status .....')
+                res_status = requests.get(f'{VLLM_URL}/status')
+                print(f'  * ! * ! *  res_status -> {res_status}')
+                print(f'  * ! * ! *  safety sleep 20 sec')
+                time.sleep(20)
+                print(f'  * ! * ! *  awake!')
                 # double ... (xoo vllm checks too if empty and sets default vals)
-                req_model = req_data.get("model", "Qwen/Qwen2.5-1.5B-Instruct")
-                req_max_model_len = req_data.get("max_model_len", 1024)
-                req_tensor_parallel_size = req_data.get("tensor_parallel_size", 1)
-                req_gpu_memory_utilization = req_data.get("gpu_memory_utilization", 0.91)
+                # req_model = req_data.get("model", "Qwen/Qwen2.5-1.5B-Instruct")
+                # req_max_model_len = req_data.get("max_model_len", 1024)
+                # req_tensor_parallel_size = req_data.get("tensor_parallel_size", 1)
+                # req_gpu_memory_utilization = req_data.get("gpu_memory_utilization", 0.91)
                 
-                print(f'  * ! * ! *  req_model -> {req_model}')
-                print(f'  * ! * ! *  req_max_model_len -> {req_max_model_len}')
-                print(f'  * ! * ! *  req_tensor_parallel_size -> {req_tensor_parallel_size}')
-                print(f'  * ! * ! *  req_gpu_memory_utilization -> {req_gpu_memory_utilization}')
+                # print(f'  * ! * ! *  req_model -> {req_model}')
+                # print(f'  * ! * ! *  req_max_model_len -> {req_max_model_len}')
+                # print(f'  * ! * ! *  req_tensor_parallel_size -> {req_tensor_parallel_size}')
+                # print(f'  * ! * ! *  req_gpu_memory_utilization -> {req_gpu_memory_utilization}')
+                
+
+                
                 try:
-                    response = requests.post(VLLM_URL, json={
-                        "req_type":"load",
-                        "model":req_model,
-                        "max_model_len":req_max_model_len,
-                        "tensor_parallel_size":req_tensor_parallel_size,
-                        "gpu_memory_utilization":req_gpu_memory_utilization
+                    response = requests.post(f'{VLLM_URL}/vllm', json={
+                        "req_type":req_data["method"],
+                        "model":req_data["model"],
+                        "tensor_parallel_size":req_data["tensor_parallel_size"],
+                        "gpu_memory_utilization":req_data["gpu_memory_utilization"],
+                        "max_model_len":req_data["max_model_len"]
                     })
                     
                     print(f' * ! * ! * trying to load ....  3 response {response}')
@@ -1350,13 +1315,16 @@ async def fndocker(request: Request):
                         return JSONResponse({"result_status": 200, "result_data": f'{response_json["result_data"]}'})
                     else:
                         print(f' * ! * ! * trying to load .... 7 ERRRRR')
-                        return JSONResponse({"result_status": 500, "result_data": f'ERRRRRR'})
-                
+                        return JSONResponse({"result_status": 510, "result_data": f'ERRRRRR'})
+            
                 except Exception as e:
                         print(f' * ! * ! * trying to load .... 8 ERRRRR')
-                        return JSONResponse({"result_status": 500, "result_data": f'ERRRRRR 8'})
+                        return JSONResponse({"result_status": 510, "result_data": f'ERRRRRR 8'}) 
+                            
+            except Exception as e:
+                print(f' * ! * ! * trying to load .... 9 ERRRRR')
+                return JSONResponse({"result_status": 599, "result_data": f'ERRRRRR 8'})
 
-            return JSONResponse({"result_status": 500, "result_data": f'{req_data["vllmcontainer"]} load not supported!'})
         
         if req_data["method"] == "create":
             try:
@@ -1460,11 +1428,11 @@ async def fndocker(request: Request):
                         
             except Exception as e:
                 print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-                return JSONResponse({"result_status": 500, "result_data": f'{e}'})
+                return JSONResponse({"result_status": 510, "result_data": f'{e}'})
 
     except Exception as e:
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-        return JSONResponse({"result_status": 500, "result_data": f'{e}'})
+        return JSONResponse({"result_status": 510, "result_data": f'{e}'})
 
 if __name__ == "__main__":
     import uvicorn
