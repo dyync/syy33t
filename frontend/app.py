@@ -32,22 +32,21 @@ pipe = r.pipeline()
 async def update_timer():
     return f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')} bla"
 
-
-
-
+DOCKER_API_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
 REQUEST_TIMEOUT = 300
-def wait_for_backend(backend_url, timeout=300):
+
+def wait_for_backend():
     start_time = time.time()
-    while time.time() - start_time < timeout:
+    while time.time() - start_time < REQUEST_TIMEOUT:
         try:
-            response = requests.post(backend_url, json={"method": "list"}, timeout=REQUEST_TIMEOUT)
+            response = requests.post(DOCKER_API_URL, json={"method": "list"}, timeout=REQUEST_TIMEOUT)
             if response.status_code == 200:
                 print("Backend container is online.")
                 return True
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
             pass  # Backend is not yet reachable
         time.sleep(5)  # Wait for 5 seconds before retrying
-    print(f"Timeout: Backend container did not come online within {timeout} seconds.")
+    print(f"Timeout: Backend container did not come online within {REQUEST_TIMEOUT} seconds.")
     return False
 
 
@@ -73,36 +72,13 @@ SEARCH_INPUT_TS = 0
 SEARCH_INPUT_THRESHOLD = 10
 SEARCH_REQUEST_TIMEOUT = 3
 SEARCH_INITIAL_DELAY = 10
-DOCKER_API_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
-REDIS_DB_VLLM = "db_test28"
-REDIS_API_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/redis'
-
-error_vllm = {
-    "container_name": "error",
-    "uid": "0000000000",
-    "status": "offline",
-    "State": {
-        "Status": "offline"
-    },
-    "gpu": {
-        "mem": "nuh uh 0%"
-    },
-    "ts": "0"
-}
 
 
-
-
-
-
-backend_url = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
 print(f' ~~~~~~~~~~~~~~~~~~~~~~~~ FRONTEND WAITING FOR BACKEND BOOT TO GET VLLMS')
 print(f' ~~~~~~~~~~~~~~~~~~~~~~~~ querying ...')
-res_backend = wait_for_backend(backend_url)
+res_backend = wait_for_backend()
 print(f' ~~~~~~~~~~~~~~~~~~~~~~~~ true or no?  res_backend: {res_backend}')
-
-
-if wait_for_backend(backend_url):
+if res_backend:
     print(f' ~~~~~~~~~~~~~~~~~~~~~~~~ ok is true... trying to get vllms ...')
 else:    
     print(f' ~~~~~~~~~~~ ERRROR ~~~~~~~~~~~~~ 4 responded False')
@@ -1340,7 +1316,7 @@ def get_time():
 def refresh_container():
     try:
         global docker_container_list
-        response = requests.post(f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker', json={"method": "list"})
+        response = requests.post(DOCKER_API_URL, json={"method": "list"})
         docker_container_list = response.json()
         return docker_container_list
     
@@ -1425,8 +1401,6 @@ class PromptValues:
     max_tokens: int
 
 
-BACKEND_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
-
 
 def toggle_vllm_load_create(vllm_list):
     
@@ -1487,7 +1461,7 @@ def llm_load(*params):
         
         req_params = VllmLoadComponents(*params)
 
-        response = requests.post(BACKEND_URL, json={
+        response = requests.post(DOCKER_API_URL, json={
             "method":req_params.method,
             "vllmcontainer":req_params.vllmcontainer,
             "image":req_params.image,
@@ -1526,7 +1500,7 @@ def llm_create(*params):
                 
         req_params = VllmCreateComponents(*params)
 
-        response = requests.post(BACKEND_URL, json={
+        response = requests.post(DOCKER_API_URL, json={
             "method":req_params.method,
             "container_name":req_params.container_name,
             "image":req_params.image,
@@ -1578,7 +1552,7 @@ def llm_prompt(*params):
             "max_tokens": 150
         }
 
-        response = requests.post(BACKEND_URL, json={
+        response = requests.post(DOCKER_API_URL, json={
             "method":"generate",
             "model":SELECTED_MODEL_ID,
             "vllmcontainer":getattr(req_params, "vllmcontainer", DEFAULTS_PROMPT["vllmcontainer"]),
@@ -2660,10 +2634,10 @@ def create_app():
 if __name__ == "__main__":
     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ START GRADIO ...')
     
-    backend_url = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
+    DOCKER_API_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
 
     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ STARTT WAITING FOR DOCKER ...')
-    if wait_for_backend(backend_url):
+    if wait_for_backend(DOCKER_API_URL):
                 
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ START DOCKER OK!')
 

@@ -557,10 +557,7 @@ async def default_vllm():
         res_container_list = client.containers.list(all=True)
         res_container_list_attrs = [container.attrs for container in res_container_list]
         res_container_oai = [c for c in res_container_list_attrs if c["Name"]== "/container_vllm_oai"][0]
-        # res_container_xoo = [c for c in res_container_list_attrs if c["Name"]== "/container_vllm_xoo"][0]
-        # res_container_xoo = [c for c in res_container_list_attrs if c["Name"].startswith("/container_vllm_xoo")]
         res_container_xoo = [c for c in res_container_list_attrs if "/container_vllm_xoo" in c["Name"]]
-        print(f'-> res_container_xoo length: {len(res_container_xoo)}')
         
         for default_vllm in res_container_xoo:
             current_port = f'{next(iter(default_vllm["HostConfig"]["PortBindings"]))}'
@@ -570,6 +567,7 @@ async def default_vllm():
             current_name = f'{default_vllm["Name"]}'
             current_status = f'{default_vllm["State"]["Status"]}'
             current_vllm = {
+                "prompt": 0,
                 "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
                 "name": current_name,
                 "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
@@ -594,6 +592,7 @@ async def default_vllm():
         vllm2_current_port = f'{next(iter(res_container_oai["HostConfig"]["PortBindings"]))}'
         vllm2_current_port_split = current_port.split('/')[0]
         vllm_2 = {
+            "prompt": 0,
             "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
             "name": res_container_oai["Name"],
             "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
@@ -666,212 +665,11 @@ async def stop_vllm_container():
         print(f'-> error e: {e}') 
         return 520
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-def redis_connection(**kwargs):
-    try:
-        
-        print(f' ======== BACKEND HMMM [redis_connection] 1')
-        if not kwargs:
-            print(f' **REDIS: Error: no kwargs')
-            return False
-        # else:
-        #     print(f' **REDIS: kwargs: {kwargs}')
-        print(f' ======== BACKEND HMMM [redis_connection] 11 kwargs: {kwargs}')
-        print(f' ======== BACKEND HMMM [redis_connection] 2')
-        if not kwargs["db_name"]:
-            print(f' **REDIS: Error: no db_name')
-            return False
-        print(f' ======== BACKEND HMMM [redis_connection] 3')
-        if not kwargs["method"]:
-            print(f' **REDIS: Error: no method')
-            return False
-        print(f' ======== BACKEND HMMM [redis_connection] 4')
-        if not kwargs["select"]:
-            print(f' **REDIS: Error: no select')
-            return False
-        print(f' ======== BACKEND HMMM [redis_connection] 5')
-        res_db_list = r.lrange(kwargs["db_name"], 0, -1)
-        print(f' ======== BACKEND HMMM [redis_connection] 6')
-        print(f' ======== BACKEND HMMM [redis_connection] 6 res_db_list: {res_db_list}')
-        print(f' ======== BACKEND HMMM [redis_connection] 6 found {len(res_db_list)} entries!')
-        res_db_list = [json.loads(entry) for entry in res_db_list]
-        print(f' ======== BACKEND HMMM [redis_connection] 7')
-        
-        if kwargs["select"] == "filter":
-            if not kwargs["filter_key"]:
-                print(f' **REDIS: Error: no filter_key')
-                return False
-            
-            if not kwargs["filter_val"]:
-                print(f' **REDIS: Error: no filter_val')
-                return False
-
-            res_db_list = [entry for entry in res_db_list if entry[kwargs["filter_key"]] == kwargs["filter_val"]]
-            # print(f' **REDIS: filtered: {len(res_db_list)}')
-        print(f' ======== BACKEND HMMM [redis_connection] 8')
-        if kwargs["method"] == "get":
-            print(f' ======== BACKEND HMMM [redis_connection] 9')
-            return res_db_list
-            
-        if kwargs["method"] == "del_all":
-            if len(res_db_list) > 0:
-                update_i = 0
-                for entry in [json.dumps(entry) for entry in res_db_list]:
-                    r.lrem(kwargs["db_name"], 0, entry)
-                    update_i = update_i + 1
-                return res_db_list
-            else:
-                print(f' **REDIS: Error: no entry to delete for db_name: {kwargs["db_name"]}')
-                return False
-            
-        if kwargs["method"] == "update":
-            if len(res_db_list) > 0:
-                update_i = 0
-                for entry in [json.dumps(entry) for entry in res_db_list]:
-                    r.lrem(kwargs["db_name"], 0, entry)
-                    entry = json.loads(entry)
-                    # entry["ts"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                    entry["gpu"]["mem"] = f'blablabla + {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}'
-                    r.rpush(kwargs["db_name"], json.dumps(entry))
-                    update_i = update_i + 1
-                # print(f' **REDIS: updated ({update_i}/{len(res_db_list)})!')
-                return res_db_list
-            else:
-                print(f' **REDIS: Error: no entry to update for db_name: {kwargs["db_name"]}')
-                return False
-        
-        if kwargs["method"] == "save":
-            if not kwargs["data"]:
-                print(f' **REDIS: Error: no data to save')
-                return False
-            if not kwargs["data"]["uid"]:
-                print(f' **REDIS: Error: no uid')
-                return False
-            else:
-                print(f' **REDIS: YES GOT DATA UIDS!')
-
                 
-            # print(f' **REDIS: trying to get all uids ...')
-            curr_uids = [entry["uid"] for entry in res_db_list]
-            # print(f' **REDIS: found curr_uids: {len(curr_uids)}')
-
-            if kwargs["data"]["uid"] in curr_uids:
-                print(f' **REDIS: Error: vllm already saved!')
-                return False
-
-            
-            save_data = kwargs["data"]
-            
-            
-            # bbbbb
-            data_obj = {
-                "container_name": save_data.get("container_name", "err_container_name"),
-                "uid": save_data.get("uid", "00000000000"),
-                "State": {
-                    "Status": "running"
-                },
-                "gpu": {
-                    "mem": save_data.get("gpu", {}).get("mem", "err_gpu_mem")
-                },
-                "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            }        
-            r.rpush(kwargs["db_name"], json.dumps(data_obj))
-            # print(f' **REDIS: saved!')
-            return res_db_list
-        
-        return False
-    
-    except Exception as e:
-        print(f' **REDIS: Error: {e}')
-        return False
-
-
-
-
-req_db = "db_test28"
-
-
-
-
-
-
-
-
-
-
-
-                    
 @app.get("/")
 async def root():
     return f'Hello from server {os.getenv("BACKEND_PORT")}!'
 
-
-
-@app.post("/redis")
-async def fnredis(request: Request):
-    print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] START')
-    try:
-        req_data = await request.json()
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] req_data > {req_data}')
-        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] req_data > {req_data}')
-        
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] req_data["method"] > {req_data["method"]}')
-        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] req_data["method"] > {req_data["method"]}')
-        
-  
-        if req_data["method"] == "vllm":
-            
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] method == vllm ... trying request database ....')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] method == vllm ... trying request database ....')
-            
-            
-            test_call_get = {
-                "db_name": req_db,
-                "method": "get",
-                "select": "all"
-            }
-            
-            res_vllm_list = redis_connection(**test_call_get)
-            
-            print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning ... res_vllm_list: {res_vllm_list}')
-            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] >>>> [redis] returning ... res_vllm_list: {res_vllm_list}')
-            
-            
-            return JSONResponse({"result_status": 200, "result_data": res_vllm_list})
-            # return JSONResponse(res_vllm_list)
-            
-
-
-
-    except Exception as e:
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] {e}')
-        return JSONResponse({"result_status": 520, "result_data": f'{e}'})
 
 
 @app.post("/docker")
