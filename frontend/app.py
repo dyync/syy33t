@@ -2113,11 +2113,8 @@ def create_app():
         @gr.render(inputs=[container_state])
         def render_container(container_list):
             if container_list:
-                docker_container_list_sys_running = [c for c in container_list if c["State"]["Status"] == "running" and c["Name"] in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
-                docker_container_list_sys_not_running = [c for c in docker_container_list if c["State"]["Status"] != "running" and c["Name"] in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
-                
-                docker_container_list_vllm_running = [c for c in docker_container_list if c["State"]["Status"] == "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
-                docker_container_list_vllm_not_running = [c for c in docker_container_list if c["State"]["Status"] != "running" and c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
+                docker_container_list_sys_running = [c for c in container_list if c["Name"] in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]                
+                docker_container_list_vllm_running = [c for c in docker_container_list if c["Name"] not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'/container_audio']]
                 
                 with gr.Accordion(("System Container"), open=False, visible=True) as acc_prompt:
                     with gr.Tabs() as tabs:
