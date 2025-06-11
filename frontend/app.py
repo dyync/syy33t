@@ -2633,11 +2633,8 @@ def create_app():
 # Launch the app
 if __name__ == "__main__":
     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ START GRADIO ...')
-    
-    DOCKER_API_URL = f'http://container_backend:{os.getenv("BACKEND_PORT")}/docker'
-
     print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ STARTT WAITING FOR DOCKER ...')
-    if wait_for_backend(DOCKER_API_URL):
+    if wait_for_backend():
                 
         print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] @@@@ START DOCKER OK!')
 
