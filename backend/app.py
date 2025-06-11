@@ -477,78 +477,6 @@ async def update_all():
             await asyncio.sleep(1)
 
 
-async def add_vllm():
-    
-    try:
-        global GPU_LIST
-        vllm_info = []
-        res_container_list = client.containers.list(all=True)
-        res_container_list_attrs = [container.attrs for container in res_container_list]
-        res_container_oai = [c for c in res_container_list_attrs if c["Name"]== "/container_vllm_oai"][0]
-        # res_container_xoo = [c for c in res_container_list_attrs if c["Name"]== "/container_vllm_xoo"][0]
-        # res_container_xoo = [c for c in res_container_list_attrs if c["Name"].startswith("/container_vllm_xoo")]
-        res_container_xoo = [c for c in res_container_list_attrs if "/container_vllm_xoo" in c["Name"]]
-        print(f'-> res_container_xoo length: {len(res_container_xoo)}')
-        
-        for default_vllm in res_container_xoo:
-            current_port = f'{next(iter(default_vllm["HostConfig"]["PortBindings"]))}'
-            current_port_split = current_port.split('/')[0]
-            
-            current_id = f'{default_vllm["Id"]}'
-            current_name = f'{default_vllm["Name"]}'
-            current_status = f'{default_vllm["State"]["Status"]}'
-            current_vllm = {
-                "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
-                "name": current_name,
-                "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
-                "image_vllm": "xoo4foo/zzvllm52:latest",
-                "uid": current_id,
-                "container_name": current_name,
-                "status": current_status,
-                "port": current_port_split,
-                "gpu_list": [0,1],
-                "gpu_names": ["NO GPU"],
-                "gpu_names_str": f'0x NVIDIA GPU',
-                "mem": f'000000',
-                "gpu": f'000000',
-                "temp": f'000000',
-                "max_model_len": 4096,
-                "gpu_memory_utilization": 0.88                
-            }
-            
-            vllm_info.append(current_vllm)
-            
-            
-        vllm2_current_port = f'{next(iter(res_container_oai["HostConfig"]["PortBindings"]))}'
-        vllm2_current_port_split = current_port.split('/')[0]
-        vllm_2 = {
-            "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
-            "name": res_container_oai["Name"],
-            "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
-            "image_vllm": "vllm/vllm-openai:latest",
-            "uid": res_container_oai["Id"],
-            "container_name": res_container_oai["Name"],
-            "status": res_container_oai["State"]["Status"],
-            "port": vllm2_current_port_split,
-            "gpu_list": [0],
-            "gpu_names": ["NO GPU"],
-            "gpu_names_str": f'0x NVIDIA GPU',
-            "mem": f'000000',
-            "gpu": f'000000',
-            "temp": f'000000',
-            "max_model_len": 4096,
-            "gpu_memory_utilization": 0.88  
-        }
-
-        
-        vllm_info.append(vllm_2)
-            
-        pipe.set('fish_key', json.dumps(vllm_info))
-        await pipe.execute()
-        return vllm_info
-    except Exception as e:
-        print(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [get_vllm_info] {e}')
-
 
 async def default_vllm():
     try:
@@ -567,7 +495,7 @@ async def default_vllm():
             current_name = f'{default_vllm["Name"]}'
             current_status = f'{default_vllm["State"]["Status"]}'
             current_vllm = {
-                "prompt": 0,
+                "prompt_active": 0,
                 "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
                 "name": current_name,
                 "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
@@ -592,7 +520,7 @@ async def default_vllm():
         vllm2_current_port = f'{next(iter(res_container_oai["HostConfig"]["PortBindings"]))}'
         vllm2_current_port_split = current_port.split('/')[0]
         vllm_2 = {
-            "prompt": 0,
+            "prompt_active": 0,
             "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
             "name": res_container_oai["Name"],
             "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
@@ -922,6 +850,7 @@ async def fndocker(request: Request):
                     
                     vllm_info = []
                     new_vllm = {
+                        "prompt_active": 1,
                         "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
                         "name": req_data["container_name"],
                         "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
@@ -983,6 +912,7 @@ async def fndocker(request: Request):
                     
                     vllm_info = []
                     new_vllm = {
+                        "prompt_active": 1,
                         "ts": f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S:%f")}',
                         "name": req_data["container_name"],
                         "image_hf": "Qwen/Qwen2.5-1.5B-Instruct",
